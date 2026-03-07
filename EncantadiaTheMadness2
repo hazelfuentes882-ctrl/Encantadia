@@ -8,6 +8,23 @@ local LocalPlayer = Players.LocalPlayer
 local selectedMorph = nil
 local targetPlayer = ""
 
+_G.JumpVisible = false
+
+local function UpdateJumpButton()
+    local mainUI = LocalPlayer.PlayerGui:FindFirstChild("MainUI")
+    if mainUI then
+        local jumpBtn = mainUI:FindFirstChild("JumpButton")
+        if jumpBtn then
+            jumpBtn.Visible = _G.JumpVisible
+        end
+    end
+end
+
+LocalPlayer.CharacterAdded:Connect(function()
+    task.wait(1)
+    UpdateJumpButton()
+end)
+
 local function getMorphNames()
     local names = {"None"}
     for _, morph in pairs(Morphs:GetChildren()) do
@@ -21,7 +38,6 @@ local char = tab:AddFolder("Characters")
 char:AddList({
     text = "Character List",
     values = getMorphNames(),
-    open = false,
     callback = function(value) selectedMorph = value end
 })
 
@@ -41,14 +57,14 @@ char:AddButton({
     text = "Get All Gem",
     callback = function()
         local gemsFolder = LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Gems")
-        for i = 1, 5 do
+        for i = 1, 6 do
             local gemObj = gemsFolder:FindFirstChild("Gem"..i)
             if gemObj then gemObj.Visible = true end
         end
     end
 })
 
-local mainFolder = tab:AddFolder("Teleport & ESP")
+local mainFolder = tab:AddFolder("Teleport & Esp")
 mainFolder:AddBox({
     text = "Player Name",
     callback = function(value) targetPlayer = value end
@@ -73,7 +89,7 @@ mainFolder:AddButton({
 
 _G.ESP_Enabled = false
 mainFolder:AddToggle({
-    text = "ESP Toggle",
+    text = "ESP",
     flag = "esp_toggle",
     callback = function(value) _G.ESP_Enabled = value end
 })
@@ -101,7 +117,7 @@ local function CreateESP(p)
                         tl.Name = "InfoLabel"
                         tl.BackgroundTransparency = 1
                         tl.Size = UDim2.new(1, 0, 1, 0)
-                        tl.TextColor3 = Color3.fromRGB(0, 170, 255)
+                        tl.TextColor3 = Color3.fromRGB(245, 66, 212)
                         tl.TextStrokeTransparency = 0
                         tl.Font = Enum.Font.GothamBold
                         tl.TextSize = 14
@@ -118,5 +134,22 @@ end
 
 for _, p in pairs(Players:GetPlayers()) do CreateESP(p) end
 Players.PlayerAdded:Connect(function(p) CreateESP(p) end)
+
+local torture = tab:AddFolder("Torture")
+
+torture:AddButton({
+    text = "Bomb",
+    callback = function()
+        game:GetService("ReplicatedStorage"):WaitForChild("PlayButtonAnimation"):FireServer()
+    end
+})
+
+torture:AddButton({
+    text = "Visible Jump",
+    callback = function()
+        _G.JumpVisible = not _G.JumpVisible
+        UpdateJumpButton()
+    end
+})
 
 library:Init()
